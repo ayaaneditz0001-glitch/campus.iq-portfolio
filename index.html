@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusIQ — Institutional School Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030712;
+      --bg-elevated: #090f1f;
+      --surface: rgba(15, 23, 42, 0.65);
+      --surface-solid: #0f172a;
+      --text: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(96, 165, 250, 0.42);
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --accent: #8b5cf6;
+      --emerald: #10b981;
+      --nav-bg: rgba(3, 7, 18, 0.72);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-solid: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-hover: rgba(37, 99, 235, 0.35);
+      --nav-bg: rgba(248, 250, 252, 0.82);
+    }
+
+    html[data-theme="emerald"] {
+      --bg: #02100c;
+      --bg-elevated: #061b15;
+      --surface: rgba(6, 27, 21, 0.72);
+      --surface-solid: #061b15;
+      --text: #ecfdf5;
+      --text-secondary: #a7f3d0;
+      --text-muted: #6ee7b7;
+      --border: rgba(16, 185, 129, 0.14);
+      --primary: #10b981;
+      --accent: #06b6d4;
+      --nav-bg: rgba(2, 16, 12, 0.78);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    h1, h2, h3, h4, .brand-name {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    /* Subtle Top Progress Line */
+    #progressLine {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 3000;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+    }
+
+    /* Ambient Cursor Light */
+    #ambientCursor {
+      position: fixed; top: 0; left: 0; width: 420px; height: 420px; border-radius: 50%;
+      pointer-events: none; z-index: 0;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(139, 92, 246, 0.04) 45%, transparent 70%);
+      filter: blur(28px); will-change: transform;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 72px; z-index: 1000;
+      background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .navbar.scrolled { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); }
+
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 16px;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+    }
+    .brand-name { font-size: 17px; font-weight: 700; }
+    .brand-tag { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-left: 4px; }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none; font-size: 13.5px; font-weight: 500;
+      transition: color 0.2s; position: relative; padding: 4px 0;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: 0; width: 0; height: 1.5px;
+      background: var(--primary); transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px;
+      border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-hover); background: var(--surface); }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px;
+      border: none; background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(37, 99, 235, 0.48); }
+
+    /* Hero Section */
+    .hero {
+      position: relative; min-height: 94vh; padding: 128px 5% 88px;
+      display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 56px;
+      max-width: 1400px; margin: 0 auto; overflow: visible;
+    }
+    #shaderCanvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none; opacity: 0.65;
+    }
+    html[data-theme="light"] #shaderCanvas { opacity: 0.14; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 22px;
+      backdrop-filter: blur(10px);
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 5vw, 4.4rem); font-weight: 700; line-height: 1.05;
+      margin-bottom: 22px; color: var(--text);
+    }
+    .text-gradient {
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #34d399 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-lead {
+      font-size: 17px; color: var(--text-secondary); max-width: 560px; margin-bottom: 30px; line-height: 1.65;
+    }
+
+    .cmd-trigger {
+      display: flex; align-items: center; justify-content: space-between; max-width: 480px;
+      padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); backdrop-filter: blur(14px); cursor: pointer;
+      margin-bottom: 28px; transition: border-color 0.2s, transform 0.2s;
+    }
+    .cmd-trigger:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+    .cmd-trigger-text { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--text-secondary); }
+    .kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-muted); }
+
+    .hero-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+    /* Hero Visual Frame */
+    .hero-stage { position: relative; }
+    .hero-card {
+      border-radius: 20px; overflow: hidden; border: 1px solid var(--border);
+      background: var(--surface-solid); box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-card img { width: 100%; height: 400px; object-fit: cover; display: block; transition: transform 0.8s ease; }
+    .hero-card:hover img { transform: scale(1.03); }
+    .hero-card-bar {
+      padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-secondary);
+    }
+    .hero-float-card {
+      position: absolute; top: -18px; right: -18px; padding: 14px 18px; border-radius: 14px;
+      background: var(--surface-solid); border: 1px solid var(--border);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4); backdrop-filter: blur(16px);
+      display: flex; align-items: center; gap: 14px;
+      animation: floatGentle 5s ease-in-out infinite;
+    }
+    @keyframes floatGentle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    /* Sections */
+    .section { padding: 88px 5%; max-width: 1320px; margin: 0 auto; position: relative; z-index: 2; }
+    .sec-header { max-width: 660px; margin-bottom: 48px; }
+    .sec-header.center { margin: 0 auto 48px; text-align: center; }
+    .sec-kicker {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--primary); margin-bottom: 10px; display: block;
+    }
+    .sec-header h2 { font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 700; line-height: 1.12; margin-bottom: 14px; }
+    .sec-header p { font-size: 15.5px; color: var(--text-secondary); }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Metrics Bar */
+    .metrics-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      border: 1px solid var(--border); border-radius: 18px; background: var(--surface);
+      backdrop-filter: blur(14px); overflow: hidden;
+    }
+    .metric-cell {
+      padding: 28px 22px; border-right: 1px solid var(--border); text-align: left;
+      transition: background 0.25s ease;
+    }
+    .metric-cell:last-child { border-right: none; }
+    .metric-cell:hover { background: rgba(59, 130, 246, 0.05); }
+    .metric-val { font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; color: var(--text); }
+    .metric-lbl { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    /* Bento Grid (Asymmetrical SaaS Layout) */
+    .bento-grid {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px;
+    }
+    .bento-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px; backdrop-filter: blur(16px); position: relative; overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .bento-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-12 { grid-column: span 12; }
+
+    .bento-photo { padding: 0; display: flex; flex-direction: column; }
+    .bento-photo img { width: 100%; height: 280px; object-fit: cover; display: block; transition: transform 0.6s ease; }
+    .bento-photo:hover img { transform: scale(1.04); }
+    .bento-photo-body { padding: 24px 28px; }
+
+    /* Interactive Role Workspace Tabs */
+    .role-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .role-tab {
+      padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-secondary); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .role-tab:hover { color: var(--text); border-color: var(--border-hover); }
+    .role-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .bars-stack { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+    .bar-track { width: 100%; height: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.14); overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3b82f6, #8b5cf6); transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Google AI Labs 3D Interactive Cube Lab */
+    .cube-lab-wrap {
+      border: 1px solid var(--border); border-radius: 24px; background: var(--surface);
+      padding: 36px 24px; backdrop-filter: blur(16px); text-align: center;
+    }
+    .cube-lab {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 60px;
+      padding: 40px 16px; perspective: 1100px; touch-action: none; user-select: none;
+    }
+    .cube-stage { width: 104px; height: 104px; perspective: 650px; cursor: grab; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .cube-stage:active { cursor: grabbing; transform: scale(1.08); }
+    .cube-3d { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; }
+    .cube-face {
+      position: absolute; inset: 0; border-radius: 16px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(139, 92, 246, 0.18));
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.15);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+    }
+    html[data-theme="light"] .cube-face { color: #0f172a; background: linear-gradient(135deg, rgba(59,130,246,0.16), rgba(139,92,246,0.14)); }
+    .f-front  { transform: rotateY(0deg) translateZ(52px); }
+    .f-back   { transform: rotateY(180deg) translateZ(52px); }
+    .f-right  { transform: rotateY(90deg) translateZ(52px); }
+    .f-left   { transform: rotateY(-90deg) translateZ(52px); }
+    .f-top    { transform: rotateX(90deg) translateZ(52px); }
+    .f-bottom { transform: rotateX(-90deg) translateZ(52px); }
+
+    /* 14 Modules Grid */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filter-pill {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--text-secondary); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .filter-pill.active, .filter-pill:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .mod-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+      display: flex; flex-direction: column; gap: 12px; cursor: pointer; position: relative; overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .mod-card::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(59, 130, 246, 0.14), transparent 65%);
+    }
+    .mod-card:hover { border-color: var(--border-hover); transform: translateY(-4px); }
+    .mod-card:hover::before { opacity: 1; }
+    .mod-head { display: flex; justify-content: space-between; align-items: center; }
+    .mod-svg {
+      width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.12);
+      color: var(--primary); display: flex; align-items: center; justify-content: center;
+    }
+    .mod-cat { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); }
+    .mod-list { list-style: none; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
+
+    /* 14 PDFs */
+    .pdfs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
+    .pdf-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 14px;
+      cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; gap: 6px;
+    }
+    .pdf-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+
+    /* Editions & Testimonials */
+    .editions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .edition-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      display: flex; flex-direction: column; gap: 14px; transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .edition-card:hover { transform: translateY(-5px); border-color: var(--border-hover); }
+    .edition-card.featured {
+      border-color: rgba(59, 130, 246, 0.55);
+      background: linear-gradient(160deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.08));
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Application Screenshots Gallery & Lightbox */
+    .shots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+      cursor: pointer; transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .shot-card:hover { transform: translateY(-6px); border-color: var(--border-hover); box-shadow: 0 22px 46px rgba(37, 99, 235, 0.18); }
+    .shot-frame { position: relative; overflow: hidden; border-bottom: 1px solid var(--border); background: #0b1120; }
+    .shot-frame img { width: 100%; height: 220px; object-fit: cover; object-position: top; display: block; transition: transform 0.6s ease; }
+    .shot-card:hover .shot-frame img { transform: scale(1.04); }
+    .shot-meta { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    /* Tech Stack, Testimonials & FAQ */
+    .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .tech-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+    .tech-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tech-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(59, 130, 246, 0.12); color: var(--primary); border: 1px solid rgba(59, 130, 246, 0.22); }
+    .testi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 34px 28px; text-align: center; }
+    .faq-list { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .faq-q { width: 100%; text-align: left; background: none; border: none; color: var(--text); padding: 18px 20px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; padding: 0 20px; font-size: 13.5px; color: var(--text-secondary); }
+    .faq-item.open .faq-a { max-height: 180px; padding: 0 20px 18px; }
+
+    /* Slide-out Menu & Direction Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(6px);
+      z-index: 2400; opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 340px; max-width: 90vw;
+      background: var(--surface-solid); border-left: 1px solid var(--border); z-index: 2500;
+      padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+      transform: translateX(100%); transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[dir="rtl"] .drawer { right: auto; left: 0; border-left: none; border-right: 1px solid var(--border); transform: translateX(-100%); }
+    .drawer.open { transform: translateX(0) !important; }
+    .drawer-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 8px; }
+    .ctrl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ctrl-btn {
+      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: transparent;
+      color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .ctrl-btn.active, .ctrl-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .drawer-link {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+      border-radius: 9px; border: 1px solid var(--border); color: var(--text); text-decoration: none;
+      font-size: 13px; font-weight: 500; transition: all 0.2s;
+    }
+    .drawer-link:hover { border-color: var(--border-hover); background: rgba(59, 130, 246, 0.08); }
+
+    /* Contact & Footer */
+    .contact-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+    .inp {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text); font-family: inherit; font-size: 13.5px; outline: none;
+      transition: border-color 0.2s;
+    }
+    .inp:focus { border-color: var(--primary); }
+
+    .footer {
+      border-top: 1px solid var(--border); padding: 64px 5% 32px; background: var(--bg-elevated);
+    }
+    .footer-grid { max-width: 1320px; margin: 0 auto 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
+    .footer h4 { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+    .footer ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+    .footer a { color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+    .footer a:hover { color: var(--text); }
+
+    /* Modals & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--surface-solid); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 520px; width: 100%; padding: 24px; box-shadow: 0 28px 70px rgba(0,0,0,0.5);
+    }
+    .toast {
+      position: fixed; top: 86px; right: 24px; z-index: 4000; padding: 12px 18px; border-radius: 10px;
+      background: var(--surface-solid); border: 1px solid var(--border-hover); color: var(--text);
+      font-size: 13px; font-weight: 600; box-shadow: 0 14px 34px rgba(0,0,0,0.4); display: none;
+    }
+
+    /* Multi-Page View Transitions (No Scrolling Down) */
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-view { display: none; min-height: calc(100vh - 200px); padding-top: 24px; }
+    .page-view.active { display: block; animation: pageEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 28px; }
+    .page-hub-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+      cursor: pointer; transition: all 0.22s ease; display: flex; flex-direction: column; gap: 6px; text-align: left;
+    }
+    .page-hub-card:hover { border-color: var(--border-hover); transform: translateY(-4px); background: rgba(59, 130, 246, 0.08); }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding-top: 104px; gap: 36px; }
+      .nav-links, .hero-float-card { display: none; }
+      .span-7, .span-5, .span-6, .span-4 { grid-column: span 12; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .metric-cell { border-right: none; border-bottom: 1px solid var(--border); }
+      .metric-cell:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progressLine"></div>
+  <div id="ambientCursor"></div>
+  <canvas id="shaderCanvas"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <a href="#/home" class="brand" onclick="goPage('home');return false;">
+      <div class="brand-mark">C</div>
+      <div>
+        <span class="brand-name">CampusIQ</span>
+        <span class="brand-tag">by Obsidian Tech</span>
+      </div>
+    </a>
+
+    <div class="nav-links">
+      <a href="#/home" data-page="home" class="active" onclick="goPage('home');return false;">Home</a>
+      <a href="#/platform" data-page="platform" onclick="goPage('platform');return false;">Platform</a>
+      <a href="#/screenshots" data-page="screenshots" onclick="goPage('screenshots');return false;">Screenshots</a>
+      <a href="#/cube-lab" data-page="cube-lab" onclick="goPage('cube-lab');return false;">3D Lab</a>
+      <a href="#/modules" data-page="modules" onclick="goPage('modules');return false;">Modules</a>
+      <a href="#/documents" data-page="documents" onclick="goPage('documents');return false;">Documents</a>
+      <a href="#/editions" data-page="editions" onclick="goPage('editions');return false;">Editions</a>
+      <a href="#/contact" data-page="contact" onclick="goPage('contact');return false;">Contact</a>
+    </div>
+
+    <div class="nav-actions">
+      <button type="button" class="btn-ghost" onclick="toggleLang()" id="langBtn">EN</button>
+      <button type="button" class="btn-ghost" onclick="openDrawer()">Menu</button>
+      <a href="/" class="btn-primary">Launch ERP &rarr;</a>
+    </div>
+  </nav>
+
+  <!-- Slide-out Menu & Direction System -->
+  <div class="drawer-backdrop" id="drawerBg" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px;">
+      <div>
+        <div style="font-size:15px;font-weight:700;">Navigation &amp; Controls</div>
+        <div style="font-size:12px;color:var(--text-muted);">Direction, Theme &amp; Quick Jump</div>
+      </div>
+      <button type="button" class="btn-ghost" onclick="closeDrawer()">&times;</button>
+    </div>
+
+    <div>
+      <div class="drawer-label">Layout Direction</div>
+      <div class="ctrl-grid">
+        <button type="button" class="ctrl-btn active" id="dirLtr" onclick="setDir('ltr')">Left-to-Right (LTR)</button>
+        <button type="button" class="ctrl-btn" id="dirRtl" onclick="setDir('rtl')">Right-to-Left (RTL)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-label">Theme Appearance</div>
+      <div class="ctrl-grid">
+        <button type="button" class="ctrl-btn" onclick="setTheme('dark')">Obsidian Dark</button>
+        <button type="button" class="ctrl-btn" onclick="setTheme('light')">Studio Light</button>
+        <button type="button" class="ctrl-btn" onclick="setTheme('emerald')">Emerald</button>
+        <button type="button" class="ctrl-btn" onclick="openCmd()">Command (&#8984;K)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-label">Obsidian Tech &amp; Creator</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <a href="https://ayaaneditz0001-glitch.github.io/obsidian-tech/" target="_blank" rel="noopener" class="drawer-link"><span>Obsidian Tech (Company)</span><span>&#8599;</span></a>
+        <a href="https://ayaaneditz0001-glitch.github.io/ayan_portfolio_/" target="_blank" rel="noopener" class="drawer-link"><span>Ayan &mdash; Personal Portfolio</span><span>&#8599;</span></a>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-label">Dedicated Pages</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <a href="#/home" class="drawer-link" onclick="goPage('home');closeDrawer();return false;"><span>Home &amp; Overview</span><span>&rarr;</span></a>
+        <a href="#/platform" class="drawer-link" onclick="goPage('platform');closeDrawer();return false;"><span>Platform &amp; Role Spotlight</span><span>&rarr;</span></a>
+        <a href="#/screenshots" class="drawer-link" onclick="goPage('screenshots');closeDrawer();return false;"><span>Application Screenshots</span><span>&rarr;</span></a>
+        <a href="#/cube-lab" class="drawer-link" onclick="goPage('cube-lab');closeDrawer();return false;"><span>Interactive 3D Touch Cubes</span><span>&rarr;</span></a>
+        <a href="#/modules" class="drawer-link" onclick="goPage('modules');closeDrawer();return false;"><span>All 14 ERP Modules</span><span>&rarr;</span></a>
+        <a href="#/documents" class="drawer-link" onclick="goPage('documents');closeDrawer();return false;"><span>14 PDF Document Suite</span><span>&rarr;</span></a>
+        <a href="#/editions" class="drawer-link" onclick="goPage('editions');closeDrawer();return false;"><span>Editions, Reviews &amp; FAQ</span><span>&rarr;</span></a>
+        <a href="#/contact" class="drawer-link" onclick="goPage('contact');closeDrawer();return false;"><span>Contact &amp; Obsidian Tech</span><span>&rarr;</span></a>
+        <a href="/" class="drawer-link" style="background:var(--primary);color:#fff;border-color:var(--primary);"><span>Open Live CampusIQ ERP</span><span>&#8599;</span></a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- PAGE 1: HOME -->
+  <div class="page-view active" id="page-home">
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow"><span class="eyebrow-dot"></span> Web Portal &amp; Native Android APK &bull; <a href="https://ayaaneditz0001-glitch.github.io/obsidian-tech/" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">Obsidian Tech</a></div>
+      <h1>The Operating System for <span class="text-gradient">Modern Schools.</span></h1>
+      <p class="hero-lead" id="heroLead">
+        CampusIQ unifies school administration, faculty instruction, student learning, and parent engagement in one cohesive platform—featuring 14 integrated modules, 14 official PDF generators, and real-time cloud synchronization.
+      </p>
+
+      <div class="cmd-trigger" onclick="openCmd()">
+        <span class="cmd-trigger-text" id="typewriterText">Search pages, modules, or launch ERP...</span>
+        <span class="kbd">&#8984;K</span>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/" class="btn-primary">Launch Live ERP &rarr;</a>
+        <button type="button" class="btn-ghost" onclick="goPage('modules')">Explore 14 Modules &rarr;</button>
+      </div>
+    </div>
+
+    <div class="hero-stage">
+      <div class="hero-card" id="heroTiltCard">
+        <img src="assets/campus_hero.jpg" alt="CampusIQ Main Academic Campus" />
+        <div class="hero-card-bar">
+          <span><b>CampusIQ Flagship Campus</b> &bull; CBSE Affiliated</span>
+          <span style="color:var(--emerald);font-weight:600;">Cloud Online</span>
+        </div>
+      </div>
+      <div class="hero-float-card">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;">Daily Attendance</div>
+          <div style="font-size:22px;font-weight:700;color:var(--emerald);">94.4%</div>
+        </div>
+        <div style="width:1px;height:32px;background:var(--border);"></div>
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;">Term 1 Avg</div>
+          <div style="font-size:22px;font-weight:700;color:var(--primary);">A+</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Metrics Strip & Quick Page Directory -->
+  <section class="section" style="padding-top:10px;padding-bottom:60px;">
+    <div class="metrics-strip">
+      <div class="metric-cell"><div class="metric-val" data-count="14" data-suffix="+">14+</div><div class="metric-lbl">Integrated ERP Modules</div></div>
+      <div class="metric-cell"><div class="metric-val" data-count="14" data-suffix="">14</div><div class="metric-lbl">Official PDF Generators</div></div>
+      <div class="metric-cell"><div class="metric-val" data-count="4" data-suffix="">4</div><div class="metric-lbl">Role-Isolated Portals</div></div>
+      <div class="metric-cell"><div class="metric-val" data-count="8" data-suffix="">8</div><div class="metric-lbl">Light &amp; Dark Themes</div></div>
+    </div>
+
+    <div class="page-hub-grid">
+      <button type="button" class="page-hub-card" onclick="goPage('platform')"><strong style="color:var(--text);font-size:15px;">Platform &amp; Roles &rarr;</strong><span style="font-size:12.5px;color:var(--text-secondary);">Admin, Faculty, Student &amp; Parent workspaces</span></button>
+      <button type="button" class="page-hub-card" onclick="goPage('screenshots')"><strong style="color:var(--text);font-size:15px;">App Screenshots &rarr;</strong><span style="font-size:12.5px;color:var(--text-secondary);">6 real CampusIQ ERP screens with zoom</span></button>
+      <button type="button" class="page-hub-card" onclick="goPage('modules')"><strong style="color:var(--text);font-size:15px;">14 ERP Modules &rarr;</strong><span style="font-size:12.5px;color:var(--text-secondary);">Academics, Finance, HR Payroll &amp; Portals</span></button>
+      <button type="button" class="page-hub-card" onclick="goPage('documents')"><strong style="color:var(--text);font-size:15px;">14 PDF Suite &rarr;</strong><span style="font-size:12.5px;color:var(--text-secondary);">Marksheets, Receipts, IDs &amp; Payslips</span></button>
+    </div>
+  </section>
+  </div>
+
+  <!-- PAGE 2: PLATFORM -->
+  <div class="page-view" id="page-platform">
+  <!-- Bento Platform & Role Spotlight -->
+  <section class="section" id="platform">
+    <div class="sec-header">
+      <span class="sec-kicker">Platform Overview</span>
+      <h2>Precision-built for every stakeholder.</h2>
+      <p>Strictly separated workspaces for Administrators, Teachers, Students, and Parents with instant cloud synchronization across Web and Android.</p>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card span-7">
+        <div class="role-tabs">
+          <button type="button" class="role-tab active" onclick="setRoleSpotlight('ADMIN', this)">Administrator</button>
+          <button type="button" class="role-tab" onclick="setRoleSpotlight('TEACHER', this)">Faculty</button>
+          <button type="button" class="role-tab" onclick="setRoleSpotlight('STUDENT', this)">Student</button>
+          <button type="button" class="role-tab" onclick="setRoleSpotlight('PARENT', this)">Parent</button>
+        </div>
+        <div id="roleSpotlightBody"></div>
+      </div>
+
+      <div class="bento-card bento-photo span-5">
+        <img src="assets/smart_classroom.jpg" alt="CampusIQ Interactive Smart Classroom" />
+        <div class="bento-photo-body">
+          <span class="sec-kicker" style="margin-bottom:6px;">Smart Learning</span>
+          <h3 style="font-size:20px;font-weight:700;margin-bottom:8px;">AI Study Copilot &amp; Digital Classrooms</h3>
+          <p style="font-size:13.5px;color:var(--text-secondary);">Class-scoped homework, NCERT e-notes, automated marksheets, and an interactive AI tutor built directly into the student suite.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technology Stack -->
+  <section class="section" id="tech" style="padding-top:10px;">
+    <div class="sec-header center">
+      <span class="sec-kicker">Modern Technology</span>
+      <h2>Built for Speed, Sync &amp; Reliability</h2>
+      <p>Cross-platform Web PWA and Native Android APK backed by real-time Google Cloud Firestore.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <h3 style="font-size:17px;">Cloud &amp; Sync Engine</h3>
+        <div class="tech-pills">
+          <span class="tech-pill">Cloud Firestore REST</span><span class="tech-pill">Firebase Hosting</span>
+          <span class="tech-pill">Real-Time Polling</span><span class="tech-pill">Offline Cache</span>
+        </div>
+      </div>
+      <div class="tech-card">
+        <h3 style="font-size:17px;">Native APK &amp; Web UI</h3>
+        <div class="tech-pills">
+          <span class="tech-pill">Jetpack Compose M3</span><span class="tech-pill">Kotlin Coroutines</span>
+          <span class="tech-pill">Progressive Web App</span><span class="tech-pill">8 Theme Engine</span>
+        </div>
+      </div>
+      <div class="tech-card">
+        <h3 style="font-size:17px;">Security &amp; Output</h3>
+        <div class="tech-pills">
+          <span class="tech-pill">4-Role RBAC</span><span class="tech-pill">Class Isolation</span>
+          <span class="tech-pill">14 Printable PDFs</span><span class="tech-pill">QR Out-Gate Pass</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- PAGE 3: SCREENSHOTS -->
+  <div class="page-view" id="page-screenshots">
+  <!-- Application Screenshots Showcase -->
+  <section class="section" id="screenshots">
+    <div class="sec-header">
+      <span class="sec-kicker">Live Application Gallery</span>
+      <h2>Real Screenshots from CampusIQ ERP</h2>
+      <p>Inspect actual screens from the Admin Command Center, Student Marksheet, Teacher Gradebook, Parent Portal, Accounts Ledger, and PDF Center. Click any image to zoom.</p>
+    </div>
+
+    <div class="filter-row">
+      <button type="button" class="filter-pill active" onclick="renderShots('ALL', this)">All Screens (6)</button>
+      <button type="button" class="filter-pill" onclick="renderShots('Admin', this)">Admin &amp; Finance</button>
+      <button type="button" class="filter-pill" onclick="renderShots('Faculty', this)">Faculty</button>
+      <button type="button" class="filter-pill" onclick="renderShots('Student', this)">Student &amp; Parent</button>
+    </div>
+
+    <div class="shots-grid" id="shotsGrid"></div>
+  </section>
+  </div>
+
+  <!-- PAGE 4: 3D LAB -->
+  <div class="page-view" id="page-cube-lab">
+  <!-- Interactive 3D Touch Cube Lab -->
+  <section class="section" id="cube-lab">
+    <div class="cube-lab-wrap">
+      <span class="sec-kicker">Interactive 3D Physics</span>
+      <h2 style="font-size:28px;margin-bottom:8px;">Touch, Drag &amp; Spin the Core Modules</h2>
+      <p style="font-size:14px;color:var(--text-secondary);max-width:540px;margin:0 auto 18px;">Grab or swipe any translucent cube below with your finger or pointer to spin it freely with inertial momentum.</p>
+      <div style="display:flex;justify-content:center;gap:10px;margin-bottom:10px;">
+        <button type="button" class="btn-ghost" onclick="spinCubes()">Spin All</button>
+        <button type="button" class="btn-ghost" onclick="resetCubes()">Reset</button>
+      </div>
+      <div class="cube-lab" id="cubeLab"></div>
+    </div>
+  </section>
+  </div>
+
+  <!-- PAGE 5: MODULES -->
+  <div class="page-view" id="page-modules">
+  <!-- 14 Modules -->
+  <section class="section" id="features">
+    <div class="sec-header">
+      <span class="sec-kicker">Complete Suite</span>
+      <h2>14 Modules. One Unified System.</h2>
+      <p>Every academic, administrative, financial, and HR workflow—engineered to work together seamlessly.</p>
+    </div>
+
+    <div class="filter-row">
+      <button type="button" class="filter-pill active" onclick="renderModules('ALL', this)">All 14 Modules</button>
+      <button type="button" class="filter-pill" onclick="renderModules('Core', this)">Core &amp; Academics</button>
+      <button type="button" class="filter-pill" onclick="renderModules('Finance', this)">Finance &amp; Accounts</button>
+      <button type="button" class="filter-pill" onclick="renderModules('HR', this)">HR &amp; Operations</button>
+      <button type="button" class="filter-pill" onclick="renderModules('Portal', this)">Portals &amp; Comms</button>
+    </div>
+
+    <div class="modules-grid" id="modulesGrid"></div>
+  </section>
+  </div>
+
+  <!-- PAGE 6: DOCUMENTS -->
+  <div class="page-view" id="page-documents">
+  <!-- 14 PDFs -->
+  <section class="section" id="pdfs">
+    <div class="sec-header center">
+      <span class="sec-kicker">Official Documentation</span>
+      <h2>14 Instant PDF Generators</h2>
+      <p>Click any document card to inspect how CampusIQ formats official school records for print and download.</p>
+    </div>
+    <div class="pdfs-grid" id="pdfsGrid"></div>
+  </section>
+  </div>
+
+  <!-- PAGE 7: EDITIONS, REVIEWS & FAQ -->
+  <div class="page-view" id="page-editions">
+  <!-- Editions -->
+  <section class="section" id="editions">
+    <div class="sec-header center">
+      <span class="sec-kicker">Deployment Editions</span>
+      <h2>Built to scale with your institution.</h2>
+    </div>
+    <div class="editions-grid">
+      <div class="edition-card">
+        <span class="mod-cat" style="align-self:flex-start;">Web Standard</span>
+        <h3 style="font-size:21px;">CampusIQ Web Suite</h3>
+        <p style="font-size:13.5px;color:var(--text-secondary);">Browser-based school management for Admin, Faculty, Students, and Parents.</p>
+        <ul class="mod-list"><li>14 Integrated ERP Modules</li><li>14 Official PDF Generators</li><li>8 Light &amp; Dark Themes</li></ul>
+        <a href="/" class="btn-ghost" style="justify-content:center;margin-top:auto;">Open Web Suite &rarr;</a>
+      </div>
+      <div class="edition-card featured">
+        <span class="sec-kicker" style="margin:0;">Recommended &bull; APK + Web</span>
+        <h3 style="font-size:21px;">CampusIQ Cloud Pro</h3>
+        <p style="font-size:13.5px;color:var(--text-secondary);">Native Android APK paired with the Web Portal via Google Cloud Firestore.</p>
+        <ul class="mod-list"><li>Android APK + Web Portal</li><li>Real-Time Cloud Synchronization</li><li>Background Push Notifications</li><li>AI Study &amp; Admin Copilot</li></ul>
+        <a href="/" class="btn-primary" style="justify-content:center;margin-top:auto;">Launch Cloud Pro &rarr;</a>
+      </div>
+      <div class="edition-card">
+        <span class="mod-cat" style="align-self:flex-start;">Multi-Campus</span>
+        <h3 style="font-size:21px;">Institutional Enterprise</h3>
+        <p style="font-size:13.5px;color:var(--text-secondary);">Multi-branch school codes, executive HR payroll, fleet GPS, and dedicated support.</p>
+        <ul class="mod-list"><li>Multi-Branch Isolation</li><li>Payroll, Loans &amp; Recruitment</li><li>Priority Onboarding Support</li></ul>
+        <button type="button" class="btn-ghost" onclick="goPage('contact')" style="justify-content:center;margin-top:auto;">Contact Sales &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" id="testimonials" style="padding-top:20px;">
+    <div class="sec-header center" style="margin-bottom:28px;">
+      <span class="sec-kicker">Trusted by Educators</span>
+      <h2>What Principals, Faculty &amp; Parents Say</h2>
+    </div>
+    <div class="testi-box">
+      <div id="testiContent"></div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;">
+        <button type="button" class="btn-ghost" onclick="stepTesti(-1)">&larr; Prev</button>
+        <button type="button" class="btn-ghost" onclick="stepTesti(1)">Next &rarr;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="sec-header center">
+      <span class="sec-kicker">Questions &amp; Answers</span>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item open">
+        <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Do accounts created on the Android APK sync automatically to the Web?</span><span>+</span></button>
+        <div class="faq-a">Yes. Every account, grade, attendance update, homework assignment, and circular syncs automatically via Google Cloud Firestore across Wi-Fi and mobile data with zero IP configuration.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Are Student, Teacher, Parent, and Admin workspaces separated?</span><span>+</span></button>
+        <div class="faq-a">Yes. Teachers only see and manage their assigned classes, students only receive homework and notices targeted to their class, parents track their child, and Admins manage institutional controls.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Can we print official Marksheets, Fee Receipts, ID Cards, and Payslips?</span><span>+</span></button>
+        <div class="faq-a">Yes. CampusIQ includes 14 built-in PDF generators for Marksheets, Tabulation Sheets, Admit Cards, Exam Routines, Payment Receipts, Accounts Reports, ID Cards, Appointment Letters, and Payslips.</div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- PAGE 8: CONTACT & OBSIDIAN TECH -->
+  <div class="page-view" id="page-contact">
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="sec-header">
+      <span class="sec-kicker">Contact &amp; Obsidian Tech</span>
+      <h2>Get in touch with CampusIQ.</h2>
+      <p>Questions about onboarding, demos, or custom school ERP deployments by Obsidian Tech? Reach us directly below.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="bento-card">
+        <form onsubmit="submitForm(event)" style="display:flex;flex-direction:column;gap:14px;">
+          <input type="text" class="inp" placeholder="Full Name" required />
+          <input type="email" class="inp" placeholder="Gmail / Email Address" required />
+          <select class="inp">
+            <option>Request CampusIQ Demo</option>
+            <option>School Onboarding</option>
+            <option>Technical Support</option>
+          </select>
+          <textarea class="inp" rows="4" placeholder="How can we help your institution?" required></textarea>
+          <button type="submit" class="btn-primary" style="justify-content:center;">Send Inquiry &rarr;</button>
+        </form>
+      </div>
+
+      <div class="bento-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:20px;">
+        <div>
+          <h3 style="font-size:18px;margin-bottom:14px;">Official Channels</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--text-secondary);">
+            <div><strong style="color:var(--text);">Company:</strong> <a href="https://ayaaneditz0001-glitch.github.io/obsidian-tech/" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">Obsidian Tech &rarr;</a></div>
+            <div><strong style="color:var(--text);">Creator Portfolio:</strong> <a href="https://ayaaneditz0001-glitch.github.io/ayan_portfolio_/" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">Ayan Portfolio &rarr;</a></div>
+            <div><strong style="color:var(--text);">Gmail:</strong> <a href="mailto:campusiq.erp@gmail.com" style="color:var(--primary);text-decoration:none;">campusiq.erp@gmail.com</a></div>
+            <div><strong style="color:var(--text);">Support:</strong> <a href="mailto:contact@campusiq.edu.in" style="color:var(--primary);text-decoration:none;">contact@campusiq.edu.in</a></div>
+            <div><strong style="color:var(--text);">Phone:</strong> +91 98765 43210</div>
+            <div><strong style="color:var(--text);">Campus:</strong> Civil Lines, Knowledge Park, Campus Zone A</div>
+            <div><strong style="color:var(--text);">Hours:</strong> Mon &ndash; Sat, 8:00 AM &ndash; 6:00 PM</div>
+          </div>
+        </div>
+        <a href="/" class="btn-primary" style="justify-content:center;">Open Live CampusIQ ERP &rarr;</a>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:12px;">
+          <div class="brand-mark">C</div>
+          <span class="brand-name">CampusIQ</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-secondary);max-width:260px;">Unified School Operating System by Obsidian Tech for Administrators, Faculty, Students, and Parents.</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <ul>
+          <li><a href="#/home" onclick="goPage('home');return false;">Home Overview</a></li>
+          <li><a href="#/platform" onclick="goPage('platform');return false;">Platform &amp; Roles</a></li>
+          <li><a href="#/screenshots" onclick="goPage('screenshots');return false;">App Screenshots</a></li>
+          <li><a href="#/modules" onclick="goPage('modules');return false;">14 ERP Modules</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#/cube-lab" onclick="goPage('cube-lab');return false;">3D Touch Lab</a></li>
+          <li><a href="#/documents" onclick="goPage('documents');return false;">14 PDF Generators</a></li>
+          <li><a href="#/editions" onclick="goPage('editions');return false;">Editions &amp; FAQs</a></li>
+          <li><a href="#/contact" onclick="goPage('contact');return false;">Contact &amp; Obsidian Tech</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="/">Live ERP Portal</a></li>
+          <li><a href="https://ayaaneditz0001-glitch.github.io/obsidian-tech/" target="_blank" rel="noopener">Obsidian Tech</a></li>
+          <li><a href="https://ayaaneditz0001-glitch.github.io/ayan_portfolio_/" target="_blank" rel="noopener">Ayan Portfolio</a></li>
+          <li><a href="mailto:campusiq.erp@gmail.com">campusiq.erp@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:24px;text-align:center;font-size:12.5px;color:var(--text-muted);">
+      &copy; 2026 CampusIQ &bull; Built by <a href="https://ayaaneditz0001-glitch.github.io/obsidian-tech/" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">Obsidian Tech</a> (<a href="https://ayaaneditz0001-glitch.github.io/ayan_portfolio_/" target="_blank" rel="noopener" style="color:var(--text-secondary);text-decoration:none;">Ayan Portfolio</a>). All rights reserved.
+    </div>
+  </footer>
+
+  <!-- Command Palette Modal -->
+  <div class="modal-bg" id="cmdModal" onclick="if(event.target===this)closeCmd()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="font-size:15px;">Quick Command</strong>
+        <button type="button" class="btn-ghost" onclick="closeCmd()">&times;</button>
+      </div>
+      <input type="text" id="cmdInput" class="inp" placeholder="Search modules, sections, or actions..." oninput="filterCmd(this.value)" />
+      <div id="cmdResults" style="display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:280px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Screenshot Lightbox Modal -->
+  <div class="modal-bg" id="shotModal" onclick="if(event.target===this)closeShotModal()">
+    <div class="modal-box" style="max-width:860px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="shotModalTitle" style="font-size:17px;">Application Screen</h3>
+        <button type="button" class="btn-ghost" onclick="closeShotModal()">&times;</button>
+      </div>
+      <img id="shotModalImg" src="" alt="CampusIQ Screenshot" style="width:100%;max-height:68vh;object-fit:contain;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;" />
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <span id="shotModalDesc" style="font-size:13px;color:var(--text-secondary);"></span>
+        <a href="/" class="btn-primary">Open Live Screen &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Modal -->
+  <div class="modal-bg" id="pdfModal" onclick="if(event.target===this)closePdf()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="pdfTitle" style="font-size:17px;">Document</h3>
+        <button type="button" class="btn-ghost" onclick="closePdf()">&times;</button>
+      </div>
+      <p id="pdfDesc" style="font-size:13.5px;color:var(--text-secondary);margin-bottom:18px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn-ghost" onclick="closePdf()">Close</button>
+        <a href="/" class="btn-primary">Generate in Live ERP &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SVG_ICONS = {
+      shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      layers: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      award: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+      card: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+      book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      box: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+      file: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
+    };
+
+    const MODULES = [
+      { icon: 'shield', title: '1. User & Authentication', cat: 'Core', desc: 'Role-isolated access with Cloud Firestore credential sync.', bullets: ['Admin, Teacher, Student & Parent', 'Instant Web & APK account sync', 'Admin password reset controls', 'Unique Student & Staff IDs'] },
+      { icon: 'layers', title: '2. Academic Structure', cat: 'Core', desc: 'Organize classes, sections, streams, subjects & routines.', bullets: ['Classes 1st–12th & Sections A–D', 'Science, Arts & Commerce', 'CBSE syllabus tracker', '8-period uniform timetable'] },
+      { icon: 'users', title: '3. Teacher Management', cat: 'HR', desc: 'Faculty directory, daily attendance & class-scoped rosters.', bullets: ['Auto Teacher IDs & profiles', 'Class-scoped homework tools', 'Leave approval workflow', 'ID Card & Appointment PDFs'] },
+      { icon: 'users', title: '4. Student Management', cat: 'Core', desc: 'End-to-end profiles, attendance logs & house standings.', bullets: ['Digital Smart ID & 4 Houses', 'Present / Absent / Late logs', 'Pie Chart & Calendar trends', 'Attendance Report PDF'] },
+      { icon: 'bell', title: '5. Parent Portal', cat: 'Portal', desc: 'Real-time visibility into attendance, results, and fees.', bullets: ['Instant absence & circular alerts', 'Exam marksheets & fee status', 'Direct teacher messaging', 'PTM appointment booking'] },
+      { icon: 'award', title: '6. Examination System', cat: 'Core', desc: 'Date sheets, marks entry, auto-grading & marksheets.', bullets: ['Term & unit test marks entry', 'Auto Grade calculation (A+–F)', 'Class rank & CGPA analytics', 'Tabulation & Admit Card PDFs'] },
+      { icon: 'card', title: '7. Fee Management', cat: 'Finance', desc: 'Flexible fee heads, quarterly installments & receipts.', bullets: ['Tuition, Bus, Lab & Library heads', 'Cash, Online, UPI & Cheque', 'Auto-numbered receipts', 'Printable Fee Receipt PDF'] },
+      { icon: 'card', title: '8. Accounts & Bookkeeping', cat: 'Finance', desc: 'Income/expense heads, daily ledger & surplus reporting.', bullets: ['Custom income/expense heads', 'Daily transaction ledger', 'Live net surplus summary', 'Accounts Report PDF'] },
+      { icon: 'box', title: '9. Inventory Management', cat: 'HR', desc: 'Track books, stationery, lab equipment & stock issues.', bullets: ['Categorized store & lab stock', 'Unit-level stock tracking', 'One-click distribution', 'Central store audit logs'] },
+      { icon: 'users', title: '10. Staff Management', cat: 'HR', desc: 'Non-teaching staff across Admin, Accounts & Library.', bullets: ['Department & role mapping', 'Employee IDs & status', 'Leave & attendance tracking', 'Appointment Letter PDF'] },
+      { icon: 'card', title: '11. Payroll Management', cat: 'HR', desc: 'Unified salary structure, allowances, deductions & loans.', bullets: ['Basic, allowances & deductions', 'Casual, Sick & Earned leaves', 'Salary advance & EMI tracking', 'Payslip & Salary Statement'] },
+      { icon: 'book', title: '12. Content Management', cat: 'Portal', desc: 'Public showcase, notices, events calendar & FAQs.', bullets: ['Campus photo gallery', 'Categorized circulars & news', 'Events calendar & FAQs', 'Contact & inquiry forms'] },
+      { icon: 'bell', title: '13. Notifications & Alerts', cat: 'Portal', desc: 'OS & mobile alerts for attendance, homework & circulars.', bullets: ['Class-targeted broadcasts', 'Background APK & Web alerts', 'Parent-teacher messaging', 'Unread alert center'] },
+      { icon: 'award', title: '14. Recruitment System', cat: 'HR', desc: 'Faculty/staff job postings & applicant hiring pipeline.', bullets: ['Open positions & details', 'Candidate experience logs', 'Applied → Shortlisted → Selected', 'One-click stage updates'] }
+    ];
+
+    const PDFS = [
+      ['Accounts Report', 'Accounts'], ['Exam Routine', 'Exams'], ['Tabulation Sheet', 'Exams'],
+      ['Individual Marksheet', 'Exams'], ['Admit Cards (Bulk)', 'Exams'], ['Payment Receipt', 'Payments'],
+      ['Student ID Card', 'Students'], ['Attendance Report', 'Students'], ['Teacher ID Card', 'Teachers'],
+      ['Teacher Appointment', 'Teachers'], ['Staff Appointment', 'Staffs'], ['Payslip', 'Payroll'],
+      ['Salary Statement', 'Payroll'], ['Collective Statement', 'Payroll']
+    ];
+
+    const SPOTLIGHTS = {
+      ADMIN: {
+        title: 'Administrator Command Center',
+        desc: 'Complete institutional oversight across students, teachers, fee ledgers, inventory, payroll, recruitment, and class-targeted broadcasts.',
+        metrics: [['Fee Collection Progress', 92], ['Cloud Sync Health', 100], ['Faculty Attendance', 96]]
+      },
+      TEACHER: {
+        title: 'Faculty Workspace & Class Control',
+        desc: 'Class-isolated tools for marking daily attendance, assigning homework, entering subject marks, and reviewing student leave requests.',
+        metrics: [['Class 9-D Attendance', 94], ['Syllabus Completion', 82], ['Homework Evaluated', 89]]
+      },
+      STUDENT: {
+        title: 'Student Learning Suite & AI Copilot',
+        desc: 'Digital Smart ID, 4-Houses Hub, Homework, 8-Period Timetable, Marksheet, Out-Gate Pass, GPS Bus Tracker, and AI Study Copilot.',
+        metrics: [['Term 1 Aggregate', 94], ['Monthly Attendance', 91], ['Assignments Done', 95]]
+      },
+      PARENT: {
+        title: 'Real-Time Parent Portal',
+        desc: 'Instant visibility into child attendance alerts, term results, quarterly fee receipts, and direct messaging with class teachers.',
+        metrics: [['Ward Attendance', 94], ['Quarterly Fees Paid', 75], ['Term Grade Standing', 95]]
+      }
+    };
+
+    const SHOTS = [
+      { img: 'assets/app_admin_suite.png', title: 'Admin Command & Navigation', cat: 'Admin', desc: 'Complete 14-module sidebar, live KPIs, and master institutional controls.' },
+      { img: 'assets/app_student_marksheet.png', title: 'Student Report Card & Marksheet', cat: 'Student', desc: 'Term 1 aggregate 94.4%, CGPA 9.4, Rank #1, and printable marksheet.' },
+      { img: 'assets/app_teacher_gradebook.png', title: 'Faculty Gradebook & Marks Entry', cat: 'Faculty', desc: 'Subject-wise theory & practical marks entry with live auto-grading.' },
+      { img: 'assets/app_accounts_ledger.png', title: 'Accounts & Bookkeeping Ledger', cat: 'Admin', desc: 'Income/expense heads, daily transaction log, and net surplus KPIs.' },
+      { img: 'assets/app_parent_portal.png', title: 'Real-Time Parent Portal', cat: 'Student', desc: 'Live ward attendance, Term 1 result, fee status, and teacher chat.' },
+      { img: 'assets/app_pdf_center.png', title: '14 Official PDF Document Center', cat: 'Admin', desc: 'One-click printable PDF generators for marksheets, receipts & IDs.' }
+    ];
+
+    function renderShots(cat, btn) {
+      if (btn) {
+        const bar = btn.parentElement;
+        bar.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const list = SHOTS.filter(s => cat === 'ALL' || s.cat === cat);
+      document.getElementById('shotsGrid').innerHTML = list.map((s, idx) => `
+        <div class="shot-card" onclick="openShotModal('${s.img}', '${s.title}', '${s.desc}')">
+          <div class="shot-frame"><img src="${s.img}" alt="${s.title}" loading="lazy" /></div>
+          <div class="shot-meta">
+            <div>
+              <strong style="font-size:14.5px;display:block;">${s.title}</strong>
+              <span style="font-size:12px;color:var(--text-secondary);">${s.desc}</span>
+            </div>
+            <span class="mod-cat">${s.cat}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    function openShotModal(img, title, desc) {
+      document.getElementById('shotModalImg').src = img;
+      document.getElementById('shotModalTitle').innerText = title;
+      document.getElementById('shotModalDesc').innerText = desc;
+      document.getElementById('shotModal').classList.add('open');
+    }
+    function closeShotModal() { document.getElementById('shotModal').classList.remove('open'); }
+
+    const TESTIS = [
+      { quote: 'CampusIQ transformed our daily attendance, fee collection, and exam tabulation. Any account created in the Android APK appears immediately on our web dashboard.', author: 'Dr. R. K. Verma', role: 'Principal, Senior Secondary Wing' },
+      { quote: 'Class-isolated homework and one-tap attendance registers save me at least 40 minutes every single day.', author: 'Mr. Rajesh Sharma', role: 'Senior PGT Mathematics' },
+      { quote: 'Getting instant attendance, homework, and circular alerts right on my phone gives complete peace of mind.', author: 'Mrs. Priya Malhotra', role: 'Parent, Class 9th-D' }
+    ];
+    let tIdx = 0;
+    function renderTesti() {
+      const t = TESTIS[tIdx];
+      document.getElementById('testiContent').innerHTML = `
+        <p style="font-size:17px;font-weight:500;max-width:740px;margin:0 auto 16px;line-height:1.7;">&ldquo;${t.quote}&rdquo;</p>
+        <strong style="font-size:15px;display:block;">${t.author}</strong>
+        <span style="font-size:12.5px;color:var(--primary);font-weight:600;">${t.role}</span>
+      `;
+    }
+    function stepTesti(d) { tIdx = (tIdx + d + TESTIS.length) % TESTIS.length; renderTesti(); }
+
+    function setRoleSpotlight(role, btn) {
+      document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const d = SPOTLIGHTS[role] || SPOTLIGHTS.ADMIN;
+      document.getElementById('roleSpotlightBody').innerHTML = `
+        <h3 style="font-size:22px;margin-bottom:10px;">${d.title}</h3>
+        <p style="font-size:14.5px;color:var(--text-secondary);margin-bottom:20px;">${d.desc}</p>
+        <div class="bars-stack">
+          ${d.metrics.map(([lbl, pct]) => `
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;">
+                <span>${lbl}</span><span style="color:var(--primary);">${pct}%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:22px;">
+          <a href="/" class="btn-primary">Open ${role.charAt(0)+role.slice(1).toLowerCase()} Workspace &rarr;</a>
+        </div>
+      `;
+    }
+
+    function renderModules(cat, btn) {
+      if (btn) {
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const list = MODULES.filter(m => cat === 'ALL' || m.cat === cat);
+      const grid = document.getElementById('modulesGrid');
+      grid.innerHTML = list.map(m => `
+        <div class="mod-card" onclick="window.location.href='/'">
+          <div class="mod-head">
+            <div class="mod-svg">${SVG_ICONS[m.icon]}</div>
+            <span class="mod-cat">${m.cat}</span>
+          </div>
+          <h3 style="font-size:16px;font-weight:700;">${m.title}</h3>
+          <p style="font-size:13px;color:var(--text-secondary);">${m.desc}</p>
+          <ul class="mod-list">${m.bullets.map(b => `<li>&bull; ${b}</li>`).join('')}</ul>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.mod-card').forEach(c => {
+        c.addEventListener('mousemove', e => {
+          const r = c.getBoundingClientRect();
+          c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+    }
+
+    function renderPdfs() {
+      document.getElementById('pdfsGrid').innerHTML = PDFS.map(([title, cat]) => `
+        <div class="pdf-card" onclick="openPdf('${title}', '${cat}')">
+          <div style="color:var(--primary);">${SVG_ICONS.file}</div>
+          <strong style="font-size:13.5px;">${title}</strong>
+          <span style="font-size:11.5px;color:var(--text-muted);">${cat}</span>
+        </div>
+      `).join('');
+    }
+
+    function openPdf(title, cat) {
+      document.getElementById('pdfTitle').innerText = `${title} (${cat})`;
+      document.getElementById('pdfDesc').innerText = `CampusIQ automatically generates "${title}" under the ${cat} module, formatted and ready for immediate print or PDF export inside the live ERP.`;
+      document.getElementById('pdfModal').classList.add('open');
+    }
+    function closePdf() { document.getElementById('pdfModal').classList.remove('open'); }
+
+    // Drawer & Controls
+    function openDrawer() { document.getElementById('drawerBg').classList.add('open'); document.getElementById('drawer').classList.add('open'); }
+    function closeDrawer() { document.getElementById('drawerBg').classList.remove('open'); document.getElementById('drawer').classList.remove('open'); }
+    function setDir(dir) {
+      document.documentElement.setAttribute('dir', dir);
+      document.getElementById('dirLtr').classList.toggle('active', dir === 'ltr');
+      document.getElementById('dirRtl').classList.toggle('active', dir === 'rtl');
+      showToast('Direction: ' + dir.toUpperCase());
+    }
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      showToast('Theme: ' + theme);
+    }
+    let lang = 'EN';
+    function toggleLang() {
+      lang = lang === 'EN' ? 'HI' : 'EN';
+      document.getElementById('langBtn').innerText = lang === 'EN' ? 'EN' : 'हिं';
+      document.getElementById('heroLead').innerText = lang === 'HI'
+        ? 'CampusIQ स्कूल एडमिनिस्ट्रेशन, टीचर्स, स्टूडेंट्स और पेरेंट्स को एक ही आधुनिक प्लेटफॉर्म में जोड़ता है — 14 इंटीग्रेटेड मॉड्यूल्स, 14 PDF जनरेटर और रियल-टाइम क्लाउड सिंक के साथ।'
+        : 'CampusIQ unifies school administration, faculty instruction, student learning, and parent engagement in one cohesive platform—featuring 14 integrated modules, 14 official PDF generators, and real-time cloud synchronization.';
+      showToast(lang === 'HI' ? 'Language: Hindi' : 'Language: English');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg; t.style.display = 'block';
+      clearTimeout(window._tt); window._tt = setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+    function submitForm(e) { e.preventDefault(); showToast('Message sent to campusiq.erp@gmail.com'); e.target.reset(); }
+
+    // Multi-Page Router (Opens Dedicated Pages instead of Scrolling)
+    const PAGES = ['home', 'platform', 'screenshots', 'cube-lab', 'modules', 'documents', 'editions', 'contact'];
+    function goPage(page, updateHash = true) {
+      const target = PAGES.includes(page) ? page : 'home';
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      const activeEl = document.getElementById('page-' + target);
+      if (activeEl) activeEl.classList.add('active');
+      document.querySelectorAll('.nav-links a[data-page]').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('data-page') === target);
+      });
+      if (updateHash && location.hash !== '#/' + target) {
+        history.pushState(null, '', '#/' + target);
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    window.addEventListener('hashchange', () => {
+      const p = (location.hash || '').replace(/^#\/?/, '');
+      if (PAGES.includes(p)) goPage(p, false);
+    });
+
+    // Command Palette
+    const CMDS = [
+      ['Launch Live CampusIQ ERP', '/', true],
+      ['Home & Overview', 'home', false],
+      ['Platform & Role Workspaces', 'platform', false],
+      ['Real Application Screenshots', 'screenshots', false],
+      ['Interactive 3D Touch Cubes', 'cube-lab', false],
+      ['All 14 ERP Modules', 'modules', false],
+      ['14 Official PDF Documents', 'documents', false],
+      ['Deployment Editions & FAQs', 'editions', false],
+      ['Contact & Obsidian Tech', 'contact', false]
+    ];
+    function openCmd() {
+      document.getElementById('cmdModal').classList.add('open');
+      const i = document.getElementById('cmdInput'); i.value = ''; i.focus(); filterCmd('');
+    }
+    function closeCmd() { document.getElementById('cmdModal').classList.remove('open'); }
+    function filterCmd(q) {
+      const ql = (q || '').toLowerCase();
+      document.getElementById('cmdResults').innerHTML = CMDS.filter(([l]) => !ql || l.toLowerCase().includes(ql)).map(([l, target, isExt]) =>
+        isExt
+          ? `<a href="${target}" class="drawer-link" onclick="closeCmd()"><span>${l}</span><span>&#8599;</span></a>`
+          : `<button type="button" class="drawer-link" style="width:100%;background:transparent;cursor:pointer;" onclick="goPage('${target}');closeCmd()"><span>${l}</span><span>&rarr;</span></button>`
+      ).join('');
+    }
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') { closeCmd(); closePdf(); closeShotModal(); closeDrawer(); }
+    });
+
+    // Subtle WebGL Aurora Shader
+    function initShader() {
+      const c = document.getElementById('shaderCanvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) return;
+      const vs = 'attribute vec2 p; void main(){gl_Position=vec4(p,0.,1.);}';
+      const fs = `
+        precision mediump float;
+        uniform float t; uniform vec2 r; uniform vec2 m;
+        void main() {
+          vec2 uv = gl_FragCoord.xy / r;
+          vec2 mp = m / r;
+          float w1 = sin(uv.x * 3.2 + t * 0.35 + cos(uv.y * 2.5 - t * 0.25));
+          float w2 = cos(uv.y * 3.0 - t * 0.3 + sin(uv.x * 2.2 + t * 0.2));
+          float d = length(uv - vec2(mp.x, 1.0 - mp.y));
+          float g = exp(-d * 3.0) * 0.35;
+          vec3 col = vec3(0.012, 0.027, 0.07)
+                   + vec3(0.14, 0.36, 0.88) * (0.14 + 0.1 * w1)
+                   + vec3(0.45, 0.2, 0.85) * (0.1 + 0.08 * w2)
+                   + vec3(0.06, 0.72, 0.55) * g;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+      const sh = (tp, s) => { const x = gl.createShader(tp); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+      const p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p); gl.useProgram(p);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const ut = gl.getUniformLocation(p, 't'), ur = gl.getUniformLocation(p, 'r'), um = gl.getUniformLocation(p, 'm');
+      let mx = 400, my = 300;
+      window.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      const rs = () => { c.width = window.innerWidth; c.height = window.innerHeight; gl.viewport(0, 0, c.width, c.height); };
+      rs(); window.addEventListener('resize', rs);
+      const st = performance.now();
+      (function loop() { gl.uniform1f(ut, (performance.now() - st) * 0.001); gl.uniform2f(ur, c.width, c.height); gl.uniform2f(um, mx, my); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(loop); })();
+    }
+
+    // 3D Touch Cubes
+    function initCubes() {
+      const specs = ['Admin', 'Faculty', 'Student', 'Parent', 'AI Lab'];
+      const lab = document.getElementById('cubeLab');
+      lab.innerHTML = specs.map(name => `
+        <div class="cube-stage">
+          <div class="cube-3d">
+            <div class="cube-face f-front">${name}</div>
+            <div class="cube-face f-back">CampusIQ</div>
+            <div class="cube-face f-right">14 Modules</div>
+            <div class="cube-face f-left">14 PDFs</div>
+            <div class="cube-face f-top">Cloud</div>
+            <div class="cube-face f-bottom">RBAC</div>
+          </div>
+        </div>
+      `).join('');
+      window._cubes = [];
+      lab.querySelectorAll('.cube-stage').forEach((st, i) => {
+        const c = st.querySelector('.cube-3d');
+        const s = { rx: -18 + i * 5, ry: 22 + i * 16, vx: 0.18, vy: 0.32, drag: false, lx: 0, ly: 0 };
+        window._cubes.push(s);
+        (function tick() {
+          if (!s.drag) { s.rx += s.vx; s.ry += s.vy; s.vx *= 0.96; s.vy = s.vy * 0.96 + (Math.abs(s.vy) < 0.28 ? 0.01 : 0); }
+          c.style.transform = `rotateX(${s.rx}deg) rotateY(${s.ry}deg)`;
+          requestAnimationFrame(tick);
+        })();
+        st.addEventListener('pointerdown', e => { s.drag = true; s.lx = e.clientX; s.ly = e.clientY; st.setPointerCapture(e.pointerId); });
+        st.addEventListener('pointermove', e => {
+          if (!s.drag) return;
+          const dx = e.clientX - s.lx, dy = e.clientY - s.ly;
+          s.ry += dx * 0.65; s.rx -= dy * 0.65; s.vy = dx * 0.22; s.vx = -dy * 0.22; s.lx = e.clientX; s.ly = e.clientY;
+        });
+        const up = () => { s.drag = false; };
+        st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+      });
+    }
+    function spinCubes() { (window._cubes || []).forEach((s, i) => { s.vx = (i % 2 ? 1 : -1) * 5; s.vy = 9; }); }
+    function resetCubes() { (window._cubes || []).forEach((s, i) => { s.rx = -18 + i * 5; s.ry = 22 + i * 16; s.vx = 0.18; s.vy = 0.32; }); }
+
+    // Scroll Progress & Active Nav
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById('progressLine').style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+      document.querySelectorAll('.nav-links a[href^="#"]').forEach(a => {
+        const sec = document.querySelector(a.getAttribute('href'));
+        if (sec) {
+          const rect = sec.getBoundingClientRect();
+          a.classList.toggle('active', rect.top <= 140 && rect.bottom >= 140);
+        }
+      });
+    }, { passive: true });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initShader();
+      initCubes();
+      setRoleSpotlight('ADMIN', document.querySelector('.role-tab.active'));
+      renderShots('ALL');
+      renderModules('ALL');
+      renderPdfs();
+      renderTesti();
+      setInterval(() => stepTesti(1), 6000);
+      const initPage = (location.hash || '').replace(/^#\/?/, '');
+      if (PAGES.includes(initPage)) goPage(initPage, false);
+
+      // Ambient Cursor
+      const ac = document.getElementById('ambientCursor');
+      let ax = window.innerWidth / 2, ay = window.innerHeight / 2, tx = ax, ty = ay;
+      window.addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+      (function cloop() { ax += (tx - ax) * 0.12; ay += (ty - ay) * 0.12; ac.style.transform = `translate3d(${ax - 210}px, ${ay - 210}px, 0)`; requestAnimationFrame(cloop); })();
+
+      // Reveal + Count-Up
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in');
+            en.target.querySelectorAll('[data-count]').forEach(el => {
+              if (el.dataset.done) return; el.dataset.done = '1';
+              const target = parseInt(el.dataset.count, 10), suf = el.dataset.suffix || '';
+              let cur = 0; const step = Math.max(1, Math.ceil(target / 20));
+              const tm = setInterval(() => { cur = Math.min(target, cur + step); el.innerText = cur + suf; if (cur >= target) clearInterval(tm); }, 25);
+            });
+            obs.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(r => obs.observe(r));
+    });
+  </script>
+</body>
+</html>
